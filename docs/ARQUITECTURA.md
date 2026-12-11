@@ -18,10 +18,10 @@ flowchart TB
         Form["Formularios (Funciones, Matrices, Simplex)"]
     end
 
-    subgraph Bloque2["2. Contenido de los Cursos (Datos y Teoría)"]
+    subgraph Bloque2["2. Contenido de los Cursos (Astro + MDX)"]
         Registro["Registro de Cursos (MN, IO y futuros)"]
         Lecciones["Archivos de Teoría (MDX con fórmulas KaTeX)"]
-        Ejemplos["Ejemplos precargados por tema"]
+        Ejemplos["Ejemplos precargados en JSON por tema"]
     end
 
     subgraph Bloque3["3. Motor Matemático Puro (Solo TypeScript)"]
@@ -52,8 +52,10 @@ flowchart TB
     Player --> Graficas
 ```
 
-### ¿Por qué esta separación es tan importante?
-- **El Motor Matemático (`src/engine/`) NO usa nada de React ni HTML.** Son funciones puras de TypeScript que reciben números/ecuaciones y devuelven resultados.
+### Cómo funciona Astro + Islas de React
+- **Astro** se encarga de las páginas, el enrutamiento y la teoría escrita en MDX (carga como HTML rápido sin JavaScript innecesario).
+- **React ("Islas")** se activa únicamente dentro de los laboratorios/calculadoras interactivas (`client:load`), permitiendo resolver cualquier ejercicio nuevo paso a paso y graficarlo al instante.
+- **El Motor Matemático (`src/engine/`) NO usa nada de React ni Astro.** Son funciones puras de TypeScript que reciben números/ecuaciones y devuelven resultados.
 - Eso permite que:
   1. **Uno programe algoritmos matemáticos** y los pruebe con tests automáticos sin esperar a que existan las pantallas.
   2. **El otro diseñe y programe las pantallas, tablas y gráficas** usando datos de prueba con la misma estructura.
@@ -106,20 +108,22 @@ MetodosNumericos/
 │   ├── ARQUITECTURA.md                  # Este archivo (cómo funciona el proyecto)
 │   └── PREPARACION_Y_REQUERIMIENTOS.md  # Metodología, requisitos y planificación
 ├── src/
-│   ├── app/                             # Rutas/páginas de la web (Next.js App Router)
-│   │   ├── layout.tsx                   # Barra de navegación y pie de página globales
-│   │   ├── page.tsx                     # Página de inicio (catálogo de cursos)
+│   ├── layouts/                         # Plantillas base de Astro
+│   │   └── BaseLayout.astro             # Barra de navegación, estilos globales y pie de página
+│   ├── pages/                           # Rutas/páginas de la web (Astro)
+│   │   ├── index.astro                  # Página de inicio (catálogo de cursos)
 │   │   └── cursos/
 │   │       └── [curso]/
-│   │           ├── page.tsx             # Lista de unidades y temas de un curso
-│   │           └── [tema]/page.tsx      # Página de un tema (Teoría + Laboratorio)
+│   │           ├── index.astro          # Lista de unidades y temas de un curso
+│   │           └── [tema].astro         # Página de un tema (Teoría MDX + Isla de Laboratorio)
 │   │
-│   ├── courses/                         # Definición de cursos (fácil de escalar)
+│   ├── courses/                         # Definición de cursos y presets de ejercicios
 │   │   ├── registry.ts                  # Lista central de cursos disponibles
-│   │   ├── metodos-numericos.ts         # Unidades y temas de Métodos Numéricos
-│   │   └── investigacion-operaciones.ts # Unidades y temas de Investigación de Operaciones
+│   │   ├── metodos-numericos.ts         # Unidades, temas y ejemplos JSON de MN
+│   │   └── investigacion-operaciones.ts # Unidades, temas y ejemplos JSON de IO
 │   │
-│   ├── content/                         # Teoría escrita en MDX (Markdown + fórmulas)
+│   ├── content/                         # Teoría escrita en MDX (Markdown + KaTeX + Islas)
+│   │   ├── config.ts                    # Esquema de colecciones de contenido de Astro
 │   │   ├── metodos-numericos/
 │   │   │   ├── biseccion.mdx
 │   │   │   └── newton-raphson.mdx
@@ -127,7 +131,7 @@ MetodosNumericos/
 │   │       ├── metodo-grafico.mdx
 │   │       └── simplex.mdx
 │   │
-│   ├── engine/                          # MOTOR MATEMÁTICO PURO (sin React ni UI)
+│   ├── engine/                          # MOTOR MATEMÁTICO PURO (sin React ni Astro)
 │   │   ├── core/
 │   │   │   ├── types.ts                 # Contrato único SolverResult (el "puente")
 │   │   │   ├── expressionParser.ts      # Evaluador seguro con mathjs
@@ -141,11 +145,11 @@ MetodosNumericos/
 │   │       ├── simplex.ts
 │   │       └── ...
 │   │
-│   └── components/                      # COMPONENTES VISUALES (React + Tailwind)
+│   └── components/                      # COMPONENTES VISUALES (Islas React + Tailwind)
 │       ├── ui/                          # Botones, tarjetas, pestañas, inputs base
-│       ├── math/                        # Fórmulas KaTeX, editor MathLive, tablas de matriz
+│       ├── math/                        # Fórmulas KaTeX, tablas de matriz y modelos PL
 │       ├── visualizers/                 # Gráficas Mafs/Plotly, tabla de pasos, tablero Simplex
-│       └── labs/                        # Pantalla completa de cada laboratorio
+│       └── labs/                        # Calculadoras/laboratorios interactivos por tema
 │           ├── BisectionLab.tsx
 │           ├── NewtonLab.tsx
 │           └── SimplexLab.tsx
@@ -167,7 +171,7 @@ La plataforma soporta cualquier curso futuro (Álgebra Lineal, Cálculo, Matemá
 3. Si el curso tiene calculadoras/simuladores, crear sus algoritmos puros en `src/engine/<nuevo-curso>/` devolviendo el mismo contrato `SolverResult`.
 4. Crear los componentes visuales en `src/components/labs/` y conectarlos al tema.
 
-No hay que tocar las rutas de `src/app/` ni los demás cursos: la ruta dinámica `/cursos/[curso]/[tema]` genera todas las páginas automáticamente a partir de `registry.ts`.
+No hay que tocar las rutas de `src/pages/` ni los demás cursos: la ruta dinámica `/cursos/[curso]/[tema]` genera todas las páginas automáticamente a partir de `registry.ts`.
 
 ---
 
@@ -216,7 +220,7 @@ Ideal para avanzar rápido sin tocar los mismos archivos:
 | Persona | Carpetas que controla | Qué hace en el Sprint |
 | :--- | :--- | :--- |
 | **Compañero 1: Motor Matemático y Pruebas** | `src/engine/` y `tests/engine/` | Implementa los algoritmos en TypeScript puro (Bisección, Newton, Simplex, etc.), maneja los casos borde (división por cero, no acotado, infactible) y escribe tests verificando contra ejercicios de los libros (Chapra y Taha). |
-| **Compañero 2: Interfaz, Diseño y Gráficas** | `src/app/`, `src/components/` y `src/courses/` | Construye el diseño de la web, el catálogo de cursos, los formularios de entrada, las tablas paso a paso y las gráficas interactivas (Mafs/Plotly). |
+| **Compañero 2: Interfaz, Diseño y Gráficas** | `src/pages/`, `src/layouts/`, `src/components/` y `src/courses/` | Construye el diseño de la web en Astro, el catálogo de cursos, los formularios de entrada, las tablas paso a paso y las gráficas interactivas en React (Mafs/Plotly). |
 | **Ambos (compartido)** | `src/content/` | Escriben la teoría de los temas en MDX y revisan el Pull Request del otro. |
 
 ### Opción B — División por Curso (Ideal a partir del Sprint 2–3)

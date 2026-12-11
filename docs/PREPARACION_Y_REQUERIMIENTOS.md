@@ -159,7 +159,7 @@ Para evitar pisarse los mismos archivos durante los Sprints:
 - **Rol A — Lead de Motor Matemático & Validación:**
   - Arquitectura de `src/engine/`, parsers seguros, algoritmos de Métodos Numéricos / IO, casos borde y suite de pruebas en `tests/engine/` validada contra Chapra y Taha.
 - **Rol B — Lead de Frontend, UX & Visualización:**
-  - Shell de la app Next.js, diseño del sistema de lecciones MDX/KaTeX, editor MathLive, visualizadores (Mafs/Plotly), reproductor paso a paso y experiencia responsiva.
+  - Shell de la app en Astro, diseño del sistema de lecciones MDX/KaTeX, islas interactivas en React, visualizadores (Mafs/Plotly), reproductor paso a paso y experiencia responsiva.
 - **Trabajo Compartido:**
   - Redacción de lecciones teóricas (cada uno documenta las unidades que domina mejor), Code Reviews cruzados y definición de ejercicios de prueba.
 
@@ -169,10 +169,10 @@ Para evitar pisarse los mismos archivos durante los Sprints:
 
 ## 9. Checklist para Cerrar la Fase 0 (Decisiones Pendientes)
 
-Antes de ejecutar `create-next-app` e iniciar el Sprint 1, el equipo debe definir y registrar estos puntos:
+Antes de inicializar el proyecto con Astro e iniciar el Sprint 1, el equipo debe definir y registrar estos puntos:
 
-- [ ] **Nombre oficial y branding:** ¿Se quedará como *SysMath* o elegirán otro nombre para la plataforma? ¿Mantendrán el nombre del repo `MetodosNumericos` o lo renombrarán después?
-- [ ] **Stack final confirmado:** Confirmar si ambos se sienten cómodos con **Next.js + TypeScript + Tailwind** (o si prefieren otra combinación como Vite + React, o incluir un backend en Python desde antes).
+- [x] **Stack final confirmado:** **Astro + Islas de React + TypeScript + Tailwind + KaTeX + `mathjs` + `fraction.js` + Mafs + Vitest**.
+- [ ] **Nombre oficial y branding:** *(Opcional para después; provisional: SysMath)*.
 - [ ] **Público objetivo inmediato:** ¿Uso principal para estudiantes de la UNSA (adaptado al orden exacto de sus sílabos) o con lenguaje neutral abierto a cualquier universidad?
 - [ ] **Prioridad de cursos en Fase 1:** Confirmar los laboratorios piloto del MVP (propuesta: *Bisección + Newton-Raphson* y *Método Gráfico + Simplex*).
 - [ ] **Wireframes de baja fidelidad:** Bocetar en papel/Excalidraw/Figma las 3 pantallas clave: *(1) Home/Catálogo, (2) Vista de Curso/Unidades, (3) Vista Lección + Laboratorio paso a paso*.

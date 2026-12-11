@@ -4,7 +4,7 @@
 > Plataforma web educativa orientada a cursos cuantitativos de la carrera de **Ingeniería de Sistemas** (UNSA), comenzando con **Métodos Numéricos** e **Investigación de Operaciones** y preparada para sumar más asignaturas.
 
 [![Estado](https://img.shields.io/badge/Estado-Fase%200%20%7C%20Preparaci%C3%B3n-blue?style=flat-square)](./docs/PREPARACION_Y_REQUERIMIENTOS.md)
-[![Stack](https://img.shields.io/badge/Stack-Next.js%20%7C%20TypeScript%20%7C%20Tailwind-0f172a?style=flat-square)](#tecnologías-del-proyecto)
+[![Stack](https://img.shields.io/badge/Stack-Astro%20%7C%20React%20%7C%20TypeScript%20%7C%20Tailwind-0f172a?style=flat-square)](#tecnologías-del-proyecto)
 [![Arquitectura](https://img.shields.io/badge/Docs-Arquitectura-7c3aed?style=flat-square)](./docs/ARQUITECTURA.md)
 
 ---
@@ -83,9 +83,9 @@ El proyecto usa una arquitectura **Frontend-First modular** que separa por compl
 
 ```mermaid
 flowchart LR
-    UI["Pantallas y Formularios (Next.js + React)"] --> Engine["Motor Matemático Puro (TypeScript + mathjs + fraction.js)"]
+    Cursos["Teoría y Registro de Cursos (Astro + MDX)"] --> UI["Laboratorios Interactivos (Islas React)"]
+    UI --> Engine["Motor Matemático Puro (TypeScript + mathjs + fraction.js)"]
     Engine -->|"Pasos estructurados (JSON)"| Viz["Tablas paso a paso y Gráficas (KaTeX + Mafs + Plotly)"]
-    Cursos["Registro de Cursos y Teoría (MDX)"] --> UI
 ```
 
 - **Por qué así:** permite desplegar la web gratis, responder al instante en el navegador y **dividir el trabajo en paralelo** entre compañeros (uno puede construir algoritmos y tests mientras el otro construye pantallas y gráficas).
@@ -99,7 +99,7 @@ flowchart LR
 
 | Tecnología | Para qué se usa | Dónde se usa |
 | :--- | :--- | :--- |
-| **Next.js + React** | Framework principal de la página web y rutas dinámicas (`/cursos/[curso]/[tema]`). | Toda la aplicación (`src/app/` y `src/components/`). |
+| **Astro + Islas de React** | Astro genera páginas de teoría ultraligeras y rutas dinámicas (`/cursos/[curso]/[tema]`); React corre solo dentro de las calculadoras/laboratorios interactivos. | Estructura (`src/pages/`), teoría (`src/content/`) y laboratorios (`src/components/`). |
 | **TypeScript** | JavaScript con tipos estrictos para evitar errores de datos entre el motor matemático y las pantallas. | Todo el proyecto. |
 | **Tailwind CSS** | Estilos rápidos y diseño adaptable a celular y computadora. | Componentes visuales (`src/components/`). |
 | **MDX + KaTeX** | Escribir la teoría de los cursos en texto sencillo y mostrar fórmulas matemáticas limpias tipo LaTeX. | Lecciones (`src/content/`) y resultados matemáticos. |
