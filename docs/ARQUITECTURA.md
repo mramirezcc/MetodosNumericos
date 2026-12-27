@@ -4,50 +4,60 @@ Este documento explica **cómo está estructurada la página web por dentro**, q
 
 ---
 
-## 1. Idea Central: Todo corre en el navegador (Frontend-First)
+## 1. Idea Central: Cómputo en el navegador + Supabase para Cuentas y Cursos
 
-Para empezar rápido, evitar pagar servidores y poder publicar la web gratis, **toda la lógica matemática y las pantallas correrán en el navegador del usuario** (sin necesidad de programar un backend ni configurar una base de datos en la primera versión).
+Para lograr velocidad instantánea en las gráficas/calculadoras, costo `$0` al iniciar y soporte real de **cuentas universitarias + panel de administrador**, el sistema combina:
 
-Sin embargo, el código **no estará mezclado**. Se divide en **4 bloques claros**:
+1. **Cómputo matemático en el navegador:** los algoritmos y gráficas corren en el cliente (sin latencia y sin sobrecargar servidores).
+2. **Supabase (Auth + PostgreSQL + RLS):** gestiona el login/registro exclusivo de estudiantes universitarios (correo + contraseña al inicio, y luego Google OAuth), los roles (`student` vs `admin`) y los cursos/temas creados desde el panel `/admin`.
+
+El código se divide en **5 bloques claros**:
 
 ```mermaid
 flowchart TB
-    subgraph Bloque1["1. Pantallas y Navegación (UI)"]
+    subgraph Bloque1["1. Pantallas de Estudiantes (Astro + React)"]
+        AuthUI["Login y Registro Universitario"]
         Home["Inicio / Catálogo de Cursos"]
         Tema["Vista de Tema (Teoría + Laboratorio)"]
-        Form["Formularios (Funciones, Matrices, Simplex)"]
     end
 
-    subgraph Bloque2["2. Contenido de los Cursos (Astro + MDX)"]
-        Registro["Registro de Cursos (MN, IO y futuros)"]
-        Lecciones["Archivos de Teoría (MDX con fórmulas KaTeX)"]
-        Ejemplos["Ejemplos precargados en JSON por tema"]
+    subgraph BloqueAdmin["2. Panel Oculto de Admin (/admin - solo por enlace)"]
+        AdminGuard["Middleware de Servidor (verifica role = admin)"]
+        AdminUI["Gestión de Cursos, Unidades, Temas y Dominios"]
     end
 
-    subgraph Bloque3["3. Motor Matemático Puro (Solo TypeScript)"]
+    subgraph BloqueDatos["3. Backend de Datos y Auth (Supabase)"]
+        SupaAuth["Supabase Auth (Email/Pass + futuro Google OAuth)"]
+        PG["PostgreSQL con RLS (profiles, courses, topics, presets)"]
+    end
+
+    subgraph Bloque3["4. Motor Matemático Puro (Solo TypeScript)"]
         Parser["Lector seguro de funciones (mathjs)"]
         Exacto["Fracciones exactas (fraction.js)"]
         AlgosMN["Algoritmos de Métodos Numéricos"]
         AlgosIO["Algoritmos de Investigación de Operaciones"]
     end
 
-    subgraph Bloque4["4. Visualización de Resultados"]
+    subgraph Bloque4["5. Visualización de Resultados (Islas React)"]
         Tablas["Tablas de iteraciones y tableros Simplex"]
         Graficas["Gráficas 2D/3D (Mafs / Plotly)"]
         Player["Controles Paso a Paso (Anterior / Siguiente)"]
     end
 
-    Home --> Registro
-    Tema --> Lecciones
-    Tema --> Ejemplos
-    Form -->|"1. Envía datos del problema"| Parser
+    AuthUI --> SupaAuth
+    AdminGuard --> SupaAuth
+    AdminGuard --> AdminUI
+    AdminUI -->|"Crea/edita cursos y temas"| PG
+    Home -->|"Lee cursos publicados"| PG
+    Tema -->|"Lee teoría y ejemplos"| PG
+    Tema -->|"Envía datos del ejercicio"| Parser
     Parser --> AlgosMN
     Parser --> AlgosIO
     Exacto --> AlgosIO
-    AlgosMN -->|"2. Devuelve pasos en JSON"| Tablas
-    AlgosMN -->|"2. Devuelve puntos/curvas"| Graficas
-    AlgosIO -->|"2. Devuelve tableros y región"| Tablas
-    AlgosIO -->|"2. Devuelve vértices/rectas"| Graficas
+    AlgosMN -->|"Pasos en JSON"| Tablas
+    AlgosMN -->|"Puntos y curvas"| Graficas
+    AlgosIO -->|"Tableros y región"| Tablas
+    AlgosIO -->|"Vértices y rectas"| Graficas
     Player --> Tablas
     Player --> Graficas
 ```
@@ -111,11 +121,20 @@ MetodosNumericos/
 │   ├── layouts/                         # Plantillas base de Astro
 │   │   └── BaseLayout.astro             # Barra de navegación, estilos globales y pie de página
 │   ├── pages/                           # Rutas/páginas de la web (Astro)
-│   │   ├── index.astro                  # Página de inicio (catálogo de cursos)
-│   │   └── cursos/
-│   │       └── [curso]/
-│   │           ├── index.astro          # Lista de unidades y temas de un curso
-│   │           └── [tema].astro         # Página de un tema (Teoría MDX + Isla de Laboratorio)
+│   │   ├── index.astro                  # Página de inicio (catálogo de cursos para estudiantes)
+│   │   ├── login.astro                  # Inicio de sesión universitario (email/pass + futuro Google)
+│   │   ├── register.astro               # Registro validando dominio universitario
+│   │   ├── cursos/
+│   │   │   └── [curso]/
+│   │   │       ├── index.astro          # Lista de unidades y temas de un curso
+│   │   │       └── [tema].astro         # Página de un tema (Teoría + Isla de Laboratorio)
+│   │   └── admin/                       # Panel oculto (solo por enlace directo, protegido)
+│   │       ├── index.astro              # Dashboard de cursos
+│   │       └── cursos/                  # Crear/editar cursos, unidades, temas y ejemplos
+│   ├── middleware.ts                    # Protección de sesión y verificación estricta de role = admin
+│   ├── lib/
+│   │   ├── supabase.ts                  # Cliente de Supabase (navegador y servidor)
+│   │   └── universityAuth.ts            # Validación de dominios universitarios permitidos
 │   │
 │   ├── courses/                         # Definición de cursos y presets de ejercicios
 │   │   ├── registry.ts                  # Lista central de cursos disponibles
@@ -162,16 +181,33 @@ MetodosNumericos/
 
 ---
 
-## 4. Cómo agregar un curso nuevo sin romper nada
+## 4. Cómo agregar un curso nuevo (desde `/admin` y sin romper nada)
 
-La plataforma soporta cualquier curso futuro (Álgebra Lineal, Cálculo, Matemática Discreta, Estadística, etc.) siguiendo siempre los mismos 4 pasos:
+Gracias a la combinación de **Supabase** + **Islas de React**, existen dos casos:
 
-1. Crear su definición de unidades y temas en `src/courses/<nuevo-curso>.ts` y agregarlo a `src/courses/registry.ts`.
-2. Escribir sus lecciones en `src/content/<nuevo-curso>/*.mdx`.
-3. Si el curso tiene calculadoras/simuladores, crear sus algoritmos puros en `src/engine/<nuevo-curso>/` devolviendo el mismo contrato `SolverResult`.
-4. Crear los componentes visuales en `src/components/labs/` y conectarlos al tema.
+1. **Curso nuevo con teoría y ejercicios (0 código):**
+   - El administrador entra por enlace directo a `/admin` (invisible en la interfaz de estudiantes).
+   - Crea el curso, sus unidades y sus temas escribiendo la teoría en Markdown + LaTeX (KaTeX) y los ejemplos precargados. Al publicarlo, aparece al instante en el catálogo de estudiantes.
+2. **Tema con calculadora/laboratorio interactivo nuevo:**
+   - Se programa el algoritmo puro en `src/engine/<modulo>/` devolviendo `SolverResult`.
+   - Se crea su componente visual en `src/components/labs/` y se registra con un identificador (ej. `biseccion`, `simplex`, `hungaro`).
+   - En `/admin`, al crear o editar cualquier tema, el administrador simplemente elige ese identificador en el selector **"Laboratorio asociado"**.
 
-No hay que tocar las rutas de `src/pages/` ni los demás cursos: la ruta dinámica `/cursos/[curso]/[tema]` genera todas las páginas automáticamente a partir de `registry.ts`.
+### Modelo Inicial de Base de Datos (PostgreSQL en Supabase)
+
+| Tabla | Qué guarda | Acceso (RLS) |
+| :--- | :--- | :--- |
+| `profiles` | `id`, `email`, `full_name`, `university_domain`, `role` (`student` o `admin`) | Cada usuario lee su perfil; solo `admin` cambia roles |
+| `allowed_domains` | Dominios universitarios permitidos (ej. `unsa.edu.pe`, `*.edu.pe`, `*.edu`) | Lectura en validación; escritura solo `admin` |
+| `courses` | `id`, `slug`, `title`, `code`, `semester`, `description`, `published` | Lectura estudiantes (si `published`); escritura solo `admin` |
+| `units` | `id`, `course_id`, `order_index`, `title` | Lectura estudiantes; escritura solo `admin` |
+| `topics` | `id`, `unit_id`, `slug`, `title`, `theory_markdown`, `lab_key`, `order_index` | Lectura estudiantes; escritura solo `admin` |
+| `topic_presets` | Ejemplos precargados en JSON (`label`, `difficulty`, `input_json`) por tema | Lectura estudiantes; escritura solo `admin` |
+| `user_progress` | Progreso de temas completados por estudiante (`user_id`, `topic_id`) | Cada estudiante lee/escribe solo el suyo |
+
+### Seguridad de `/admin` y correos universitarios
+- **Enlace oculto + bloqueo real:** `/admin` no aparece en ningún botón ni menú de la interfaz de estudiantes, **pero además** `src/middleware.ts` verifica en servidor que el usuario esté autenticado y tenga `role === 'admin'`, y PostgreSQL (**Row Level Security**) rechaza cualquier intento de escritura desde una cuenta `student`.
+- **Solo estudiantes universitarios:** el registro valida el dominio del correo en servidor (no solo en el navegador) y exige confirmación por correo para evitar correos falsos. Cuando se active **Google OAuth**, se aplicará exactamente la misma validación de dominio.
 
 ---
 
@@ -240,8 +276,8 @@ Una vez que la base visual y el primer laboratorio ya existen como plantilla, ca
 
 ## 7. Evolución Futura (Qué NO vamos a construir todavía)
 
-Para no complicar el proyecto desde el inicio, estas piezas están previstas en la arquitectura pero **NO se implementan en el MVP**:
+Para no complicar el proyecto desde el inicio, estas piezas están previstas pero se dejan para fases posteriores al MVP:
 
-- **Base de datos y cuentas de usuario (Supabase / PostgreSQL):** En la V1 el progreso del estudiante se guarda gratis en `localStorage` del navegador. Solo agregaremos login/base de datos si más adelante quieren guardar perfiles en la nube.
-- **Backend en Python (FastAPI / SymPy):** Solo se añadirá si en el futuro aparece algún cálculo simbólico muy pesado que TypeScript no pueda resolver cómodamente en el navegador.
-- **Web Workers:** Solo se activarán para los algoritmos que realmente puedan tardar (por ejemplo, matrices muy grandes o integrales 2D pesadas).
+- **Login con Google (OAuth):** se activará en Fase 2 directamente desde la configuración de Supabase Auth (sin rehacer las pantallas ni la tabla de perfiles), manteniendo el filtro de dominio universitario.
+- **Backend en Python (FastAPI / SymPy):** solo se añadirá si en el futuro aparece algún cálculo simbólico muy pesado que TypeScript no pueda resolver cómodamente en el navegador.
+- **Web Workers:** solo se activarán para los algoritmos que realmente puedan tardar (por ejemplo, matrices muy grandes o integrales 2D pesadas).

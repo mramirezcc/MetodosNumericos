@@ -4,7 +4,7 @@
 > Plataforma web educativa orientada a cursos cuantitativos de la carrera de **Ingeniería de Sistemas** (UNSA), comenzando con **Métodos Numéricos** e **Investigación de Operaciones** y preparada para sumar más asignaturas.
 
 [![Estado](https://img.shields.io/badge/Estado-Fase%200%20%7C%20Preparaci%C3%B3n-blue?style=flat-square)](./docs/PREPARACION_Y_REQUERIMIENTOS.md)
-[![Stack](https://img.shields.io/badge/Stack-Astro%20%7C%20React%20%7C%20TypeScript%20%7C%20Tailwind-0f172a?style=flat-square)](#tecnologías-del-proyecto)
+[![Stack](https://img.shields.io/badge/Stack-Astro%20%7C%20React%20%7C%20TypeScript%20%7C%20Supabase-0f172a?style=flat-square)](#tecnologías-del-proyecto)
 [![Arquitectura](https://img.shields.io/badge/Docs-Arquitectura-7c3aed?style=flat-square)](./docs/ARQUITECTURA.md)
 
 ---
@@ -67,8 +67,9 @@ Aunque el repositorio nace con los sílabos de **Métodos Numéricos** e **Inves
 
 ## Especificaciones Principales
 
-- **Catálogo modular de cursos:** navegación por curso → unidad → tema, con progreso guardado en el navegador (`localStorage`) sin exigir cuenta de usuario al inicio.
-- **Lecciones + Laboratorios integrados:** cada tema combina explicación teórica, ejemplos precargados y un laboratorio interactivo.
+- **Acceso exclusivo para estudiantes universitarios:** login y registro inicial con correo y contraseña validando dominio institucional universitario (con inicio de sesión con Google planeado para la siguiente fase).
+- **Dos roles (`Estudiante` y `Administrador`):** la interfaz principal está dedicada 100% a estudiantes; el panel `/admin` (accesible solo por enlace directo y protegido en servidor/BD) permite añadir y gestionar nuevos cursos, unidades, temas y ejemplos precargados.
+- **Lecciones + Laboratorios integrados:** cada tema combina explicación teórica, ejemplos precargados y un laboratorio/calculadora interactivo paso a paso.
 - **Resolución paso a paso verificable:** tablas completas de iteraciones, tableros Simplex con opción de **fracciones exactas** (evitando errores de decimales en JS) y gráficas sincronizadas.
 - **Detección de casos especiales:** mensajes claros cuando un método no converge, tiene derivada cero, matriz singular, región infactible o solución no acotada.
 - **Evaluación segura y pruebas automáticas:** las fórmulas se procesan con un parser matemático seguro (nunca `eval()`) y cada algoritmo se valida con pruebas unitarias frente a ejercicios resueltos de los libros base.
@@ -83,7 +84,7 @@ El proyecto usa una arquitectura **Frontend-First modular** que separa por compl
 
 ```mermaid
 flowchart LR
-    Cursos["Teoría y Registro de Cursos (Astro + MDX)"] --> UI["Laboratorios Interactivos (Islas React)"]
+    Supa["Supabase (Auth Universitaria + PostgreSQL + Panel /admin)"] --> UI["Pantallas y Laboratorios (Astro + Islas React)"]
     UI --> Engine["Motor Matemático Puro (TypeScript + mathjs + fraction.js)"]
     Engine -->|"Pasos estructurados (JSON)"| Viz["Tablas paso a paso y Gráficas (KaTeX + Mafs + Plotly)"]
 ```
@@ -107,6 +108,7 @@ flowchart LR
 | **`fraction.js`** | Hacer cálculos con **fracciones exactas** (`3/5`, `7/2`) sin errores de decimales. | Motor de Simplex, Dual-Simplex y Gauss-Jordan (`src/engine/`). |
 | **Mafs** | Dibujar gráficas 2D interactivas en React (curvas, intervalos de Bisección, región factible de PL). | Visualizadores 2D (`src/components/visualizers/`). |
 | **Vitest** | Ejecutar pruebas automáticas para verificar que los algoritmos den el resultado exacto de los libros. | Pruebas del motor (`tests/engine/`). |
+| **Supabase (Auth + PostgreSQL)** | Login/registro universitario (correo+contraseña y luego Google OAuth), roles (`student`/`admin`), cursos dinámicos y progreso. | Autenticación (`src/lib/`, `src/middleware.ts`) y panel `/admin`. |
 | **Vercel** | Publicar la página web en internet gratis y actualizarla automáticamente con cada push. | Despliegue en producción. |
 
 ### Herramientas complementarias (se agregan según necesidad)
