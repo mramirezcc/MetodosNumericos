@@ -1,0 +1,37 @@
+{
+  "name": "sysmath-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "latest",
+    "@astrojs/react": "latest",
+    "@astrojs/vercel": "latest",
+    "@supabase/supabase-js": "^2.49.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "latest",
+    "fraction.js": "^5.3.0",
+    "katex": "^0.16.21",
+    "mafs": "^0.21.0",
+    "mathjs": "^14.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "latest",
+    "@types/katex": "^0.16.7",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  }
+}

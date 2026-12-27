@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Registro universitario | Estudiantes">
+  <div class="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-xs">
+    <h1 class="text-2xl font-bold text-slate-900">Crear cuenta de estudiante</h1>
+    <p class="mt-1 text-sm text-slate-600">
+      Solo se aceptan correos institucionales universitarios (por ejemplo <code>@unsa.edu.pe</code>
+      u otros dominios <code>.edu.pe</code> / <code>.edu</code>).
+    </p>
+
+    <form method="POST" class="mt-6 space-y-4">
+      <div>
+        <label for="fullName" class="block text-sm font-medium text-slate-700">
+          Nombre completo
+        </label>
+        <input
+          id="fullName"
+          name="fullName"
+          type="text"
+          required
+          placeholder="Ej. Ana Torres"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label for="email" class="block text-sm font-medium text-slate-700">
+          Correo universitario
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          placeholder="nombre@unsa.edu.pe"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label for="password" class="block text-sm font-medium text-slate-700">Contraseña</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          minlength="8"
+          required
+          placeholder="Mínimo 8 caracteres"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="w-full rounded-lg bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+      >
+        Registrarse
+      </button>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-slate-600">
+      ¿Ya tienes cuenta?
+      <a href="/login" class="font-semibold text-indigo-600 hover:underline">Inicia sesión</a>
+    </p>
+  </div>
+</BaseLayout>
